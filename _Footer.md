@@ -1,1 +1,1 @@
-DialogMenu RGBA 0.1.5 · 简体中文 · [项目源码](https://github.com/palkane/DialogMenu-RGBA) · [下载离线手册](https://github.com/palkane/DialogMenu-RGBA/blob/main/docs/index.html)
+DialogMenu 0.1.5 · RGBA · 简体中文 · [项目源码](https://github.com/palkane/DialogMenu) · [版本下载](https://github.com/palkane/DialogMenu/releases) · [许可证](https://github.com/palkane/DialogMenu/blob/main/LICENSE)

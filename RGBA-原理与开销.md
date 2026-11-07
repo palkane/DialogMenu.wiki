@@ -34,8 +34,14 @@ plain_message 行步长为 9px，但独立控件还有上下留白和控件间�
 - 更多字号、倍率、字符、颜色、不同源图和变体仍会增加资源；fallback 图形路径也有成本。
 - 行计划、原生命中代理、字体 JSON、ZIP 和客户端字体缓存仍然存在。
 
+## 运行时与准备阶段
+
+运行时按当前字段需求展开变量，同次呈现复用求值结果和可复用布局，避免每段文字、提示或动作都重新计算整页；这不是跨刷新缓存玩家数据。业务数据变化仍须通过现有刷新或 binding.update 推送，权限和提交校验不能省略。
+
+资源准备阶段会预编译替换规则并复用预览变量、文本结果；这些离线预览不执行玩家 PAPI/Skript 业务。CE 按引用定位资源，旧 ID 只读取明确列出的定义文件；绘图、字形、PNG/JSON/ZIP 在唯一后台线程顺序处理，不提供多核绘图开关。减少重复工作不代表菜单打开、点击、主线程发布或 GC 没有开销。
+
 没有一个脱离布局的“每加偏移固定增加多少 KB”。要比较大小，应使用同样的布局、字符、倍率、合包方式和压缩设置，并同时检查实际显示与点击。
 
 ---
 
-上一篇：[Java API](https://github.com/palkane/DialogMenu-RGBA/wiki/Java-API) · 下一篇：[迁移与故障排查](https://github.com/palkane/DialogMenu-RGBA/wiki/%E8%BF%81%E7%A7%BB%E4%B8%8E%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5)
+上一篇：[Java API](https://github.com/palkane/DialogMenu/wiki/Java-API) · 下一篇：[迁移与故障排查](https://github.com/palkane/DialogMenu/wiki/%E8%BF%81%E7%A7%BB%E4%B8%8E%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5)

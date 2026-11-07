@@ -10,6 +10,7 @@
 import dev.dialogmenu.DialogMenuApi;
 import dev.dialogmenu.DialogMenuBinding;
 import dev.dialogmenu.DialogMenuEntry;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -18,47 +19,66 @@ import org.bukkit.plugin.Plugin;
 
 public final class WikiCatalog {
     private final Plugin owner;
-    private DialogMenuBinding binding;
+    private final Map<UUID, DialogMenuBinding> bindings = new HashMap<>();
 
     public WikiCatalog(Plugin owner) {
         this.owner = owner;
     }
 
-    public void show(Player player) {
+    public boolean show(Player player) {
         DialogMenuApi api = owner.getServer().getServicesManager()
             .load(DialogMenuApi.class);
-        if (api == null) throw new IllegalStateException("DialogMenu 未就绪");
-        if (binding != null) binding.close();
-        binding = api.bind(owner, player, "wiki-catalog-list",
+        if (api == null || !api.hasLayout("wiki-catalog-list")) return false;
+        close(player);
+        UUID id = player.getUniqueId();
+        DialogMenuBinding binding = api.bind(owner, player, "wiki-catalog-list",
             Map.of("selected-id", "none"),
             selected -> {
-                DialogMenuBinding current = binding;
+                DialogMenuBinding current = bindings.get(id);
                 if (current == null || !current.isActive()) return;
                 if (selected.equals("create")) {
-                    current.openForm("create", fields -> {
+                    boolean opened = current.openForm("create", fields -> {
+                        if (bindings.get(id) != current || !current.isActive()) return;
                         String name = fields.get("name").strip();
                         if (name.isEmpty()) return;
                         // 示例替换整个集合；真实业务需校验并持久化。
-                        current.updateCollection("entries", List.of(
+                        boolean updated = current.updateCollection("entries", List.of(
                             new DialogMenuEntry(UUID.randomUUID().toString(),
                                 name, "", Map.of("size", "10x20"))));
+                        if (!updated) close(player);
                     });
+                    if (!opened) player.sendMessage("表单未能打开");
                 } else {
-                    current.update(Map.of("selected-id", selected));
+                    // 真实业务先按稳定 ID 查验条目仍存在且允许操作。
+                    if (!current.update(Map.of("selected-id", selected))) return;
                     player.sendMessage("选中：" + selected);
                 }
             },
-            reason -> owner.getLogger().fine("菜单关闭：" + reason));
-        if (binding != null) {
-            binding.updateCollection("entries", List.of(
-                new DialogMenuEntry("sample:one", "示例一", "",
-                    Map.of("size", "10x20"))));
+            reason -> bindings.remove(id));
+        if (binding == null) return false;
+        bindings.put(id, binding);
+        if (!binding.updateCollection("entries", List.of(
+            new DialogMenuEntry("sample:one", "示例一", "", Map.of("size", "10x20"))))) {
+            close(player);
+            return false;
         }
+        return true;
+    }
+
+    public void close(Player player) {
+        DialogMenuBinding previous = bindings.remove(player.getUniqueId());
+        if (previous != null) previous.close();
+    }
+
+    public void closeAll() {
+        List<DialogMenuBinding> previous = List.copyOf(bindings.values());
+        bindings.clear();
+        previous.forEach(DialogMenuBinding::close);
     }
 }
 ```
 
-> **一个实例只持有一个 binding**上例适合演示一个玩家流程。多玩家业务应按 UUID 保存 binding，不能用一个全局字段让玩家互相替换。collection ID 与 callback 值共用回调入口，业务应避免重名，例如不要把条目 ID 命名成 `create`。
+> **每位玩家独立句柄**上例按 UUID 保存 binding。请在业务插件停用时调用 `closeAll()`；退出、换世界、替换或重载时由关闭回调移除旧句柄。条目 ID 与 callback 值共用回调入口，应避免重名，例如不要把条目 ID 命名成 `create`。`show` 返回 false 时不要继续按打开成功处理。
 
 ## 基础 API
 
@@ -83,4 +103,4 @@ DialogMenuEntry ID 为 1..128 字符，允许字母、数字、`:`、`_`、`-`�
 
 ---
 
-上一篇：[资源包与重载](https://github.com/palkane/DialogMenu-RGBA/wiki/%E8%B5%84%E6%BA%90%E5%8C%85%E4%B8%8E%E9%87%8D%E8%BD%BD) · 下一篇：[RGBA 原理与开销](https://github.com/palkane/DialogMenu-RGBA/wiki/RGBA-%E5%8E%9F%E7%90%86%E4%B8%8E%E5%BC%80%E9%94%80)
+上一篇：[资源包与重载](https://github.com/palkane/DialogMenu/wiki/%E8%B5%84%E6%BA%90%E5%8C%85%E4%B8%8E%E9%87%8D%E8%BD%BD) · 下一篇：[RGBA 原理与开销](https://github.com/palkane/DialogMenu/wiki/RGBA-%E5%8E%9F%E7%90%86%E4%B8%8E%E5%BC%80%E9%94%80)
