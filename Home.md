@@ -6,7 +6,7 @@
 
  [开始第一份菜单](https://github.com/palkane/DialogMenu/wiki/%E7%AC%AC%E4%B8%80%E4%BB%BD%E8%8F%9C%E5%8D%95)[接入 Java API →](https://github.com/palkane/DialogMenu/wiki/Java-API)
 
-DialogMenu 0.1.7 · RGBA · Java 21 起 · Minecraft 1.21.7–26.3 适配目标 · 资源格式 64 起
+DialogMenu 0.2.2 · RGBA · Java 21 起 · Minecraft 1.21.7–26.3 适配目标 · 资源格式 64 起
 
 ## 什么是 RGBA 版
 
@@ -22,14 +22,16 @@ DialogMenu 当前统一使用 RGBA 着色器渲染。它复用整字字库，在
 - 想减小资源包：[字库与颜色](https://github.com/palkane/DialogMenu/wiki/%E6%96%87%E5%AD%97%E3%80%81%E5%AD%97%E5%BA%93%E4%B8%8E%E6%8D%A2%E8%A1%8C) → [共享图片拉伸](https://github.com/palkane/DialogMenu/wiki/%E5%9B%BE%E7%89%87%E4%B8%8E%E5%AE%BD%E9%AB%98%E6%8B%89%E4%BC%B8) → [什么时候需要发新包](https://github.com/palkane/DialogMenu/wiki/%E8%B5%84%E6%BA%90%E5%8C%85%E4%B8%8E%E9%87%8D%E8%BD%BD)。
 - 接入自己的业务：[外部变量](https://github.com/palkane/DialogMenu/wiki/%E5%A4%9A%E9%A1%B5%E3%80%81%E5%8F%98%E9%87%8F%E4%B8%8E%E6%9D%A1%E4%BB%B6) → [集合与表单](https://github.com/palkane/DialogMenu/wiki/%E9%9B%86%E5%90%88%E4%B8%8E%E5%8E%9F%E7%94%9F%E8%A1%A8%E5%8D%95) → [完整 Java 示例](https://github.com/palkane/DialogMenu/wiki/Java-API)。
 
-> **唯一正式版**RGBA 项目已统一为 `palkane/DialogMenu`，旧原生发行已停止维护。当前 [Release v0.1.7](https://github.com/palkane/DialogMenu/releases/tag/v0.1.7) 提供 `DialogMenu-0.1.7.jar`，只安装一份插件。
+> **版本边界 · 2026-11-10 核对**唯一正式项目为 `palkane/DialogMenu`，旧原生发行停止维护。当前公开版为 [Release v0.2.2](https://github.com/palkane/DialogMenu/releases/tag/v0.2.2)，附件 `DialogMenu-0.2.2.jar`。除明确标注“未发布”的段落外，本文以该发布版本为准；未发布功能不能靠修改 YAML 在此附件上启用。
 
-## v0.1.7 更新
+## 当前功能
 
-- 自有图片支持染色，文字支持独立 X/Y 拉伸；绘制尺寸、排版与点击区域保持一致。
-- RGBA 字形更新为官方 Unifont 字形，许可随包提供。
-- 重载显示阶段百分比：玩家默认看到 BossBar，控制台每5秒记录进度；完成消息报告菜单数和耗时，可配置关闭 BossBar。
-- 默认示例展示红色钻石、中空方框 DM 与文字拉伸。
+- 整字源字形共享、文字独立 X/Y 拉伸，以及粗体、斜体、下划线、删除线和混淆样式。
+- 递归准备本地 PNG；统一注册表管理平面纹理和真实立体模型。注册图片默认保持原色，显式开启后才能染色。
+- 内置传统 16 色，已准备的字符、图片 ID、颜色和受支持几何之间切换可只重载 YAML。
+- 多页模板、变量、动态集合、原生表单及 Java API；可配置命令、游戏动作组合和物品打开入口。
+- 增量资源构建、分阶段并行、磁盘编译缓存、单文件 YAML 重载、强制全量重建与外部发布提交。
+- 可选独立网页编辑器，普通玩家显示菜单不需要客户端 Mod。
 
 ## 许可证
 
@@ -39,7 +41,7 @@ Commons Clause 不授予其定义的“Sell”权利：收费产品或服务的�
 
 ## 不包含什么
 
-随包只有 `layout-demo`、`layout-detail` 两个公开示例，没有服务器业务、经济系统或整套菜单。静态图片不是任意 ItemStack 的 3D 模型；没有右键、Shift、中键或服务端滚轮回调。可视化编辑需要另配匹配的编辑客户端，普通玩家显示菜单不需要它。
+随包只有 `layout-demo`、`layout-detail` 两个公开示例，没有经济系统或整套业务菜单。`image` 是平面资源，`model` 是已准备的物品栏模型，不会自动显示任意 ItemStack 的实时 NBT 外观。菜单内没有右键、Shift、中键或滚轮回调；全局打开入口的游戏动作组合是另一套功能。
 
 ---
 
