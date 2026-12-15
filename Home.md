@@ -1,32 +1,39 @@
-# 介绍
+# DialogMenu 使用指南
 
-用 YAML 排版，用动作连接业务。
+用 YAML 排版菜单，为文字、图片和模型绑定点击动作。
 
-在原版 Minecraft Dialog 中显示独立文字、图片与可点击元素。
+画面和交互使用 Minecraft 原版 Dialog。玩家不需要安装 Mod，但必须接收与服务端匹配的资源包。
 
- [开始第一份菜单](https://github.com/palkane/DialogMenu/wiki/%E7%AC%AC%E4%B8%80%E4%BB%BD%E8%8F%9C%E5%8D%95)[接入 Java API →](https://github.com/palkane/DialogMenu/wiki/Java-API)
+[第一份菜单](https://github.com/palkane/DialogMenu/wiki/第一份菜单) · [命令与配置](https://github.com/palkane/DialogMenu/wiki/命令与配置) · [Java API](https://github.com/palkane/DialogMenu/wiki/Java-API)
 
-DialogMenu 0.2.2 · RGBA · Java 21 起 · Minecraft 1.21.7–26.3 适配目标 · 资源格式 64 起
+**[v0.3.3 下载](https://github.com/palkane/DialogMenu/releases/tag/v0.3.3)** · `DialogMenu-0.3.3.jar` · Paper 系 1.21.7–26.3 · Java 21 起（以服务端要求为下限）。
 
 ## 什么是 RGBA 版
 
 DialogMenu 当前统一使用 RGBA 着色器渲染。它复用整字字库，在颜色数据中编码文字偏移和图片尺寸，再由核心文字着色器解码，减少按不同纵向位置重复准备字体的开销。
 
-普通玩家不需要客户端 Mod，但必须接受匹配的资源包。点击仍由原版 Dialog 与服务端会话校验处理，不是任意客户端鼠标事件接口。
+## 第一次打开菜单
 
- YAML 与源图片**→**校验、字库与资源包**→**客户端接收**→**Dialog 与 Shader
+1. 正常停服，把一份插件 JAR 放在 `plugins/`，启动后检查 `plugins/DialogMenu/config.yml`。`resource-version` 默认是 `'26.3'`，全服共用，按目标版本选择。
+2. 管理员执行 `/dialogmenu reload all`。首次准备需要下载并校验资源，等到成功再继续；用 `/dialogmenu status` 看状态。
+3. 有 CraftEngine 时检查它是否完成合包和分发；没有时执行 `/dialogmenu resources`，自行发布导出目录。合包保留 `pack.mcmeta` 的 overlays 与 `dialogmenu_*` 目录。
+4. 玩家接受新包，执行 `/dialogmenu open layout-demo`。确认能进入详情、返回，再用 `/dialogmenu scale` 校准。只有方框或乱码时先核对资源包，不要反复重载 YAML。
+
+基础权限 `dialogmenu.use` 默认开放；重载、导出和状态检查需要 `dialogmenu.admin`，默认仅 OP。
 
 ## 先读哪一篇
 
 - 首次安装：[运行环境](https://github.com/palkane/DialogMenu/wiki/%E5%AE%89%E8%A3%85%E4%B8%8E%E7%89%88%E6%9C%AC%E5%88%87%E6%8D%A2) → [可下载的完整示例](https://github.com/palkane/DialogMenu/wiki/%E7%AC%AC%E4%B8%80%E4%BB%BD%E8%8F%9C%E5%8D%95)。
-- 想减小资源包：[字库与颜色](https://github.com/palkane/DialogMenu/wiki/%E6%96%87%E5%AD%97%E3%80%81%E5%AD%97%E5%BA%93%E4%B8%8E%E6%8D%A2%E8%A1%8C) → [共享图片拉伸](https://github.com/palkane/DialogMenu/wiki/%E5%9B%BE%E7%89%87%E4%B8%8E%E5%AE%BD%E9%AB%98%E6%8B%89%E4%BC%B8) → [什么时候需要发新包](https://github.com/palkane/DialogMenu/wiki/%E8%B5%84%E6%BA%90%E5%8C%85%E4%B8%8E%E9%87%8D%E8%BD%BD)。
+- 调整外观：[字库与颜色](https://github.com/palkane/DialogMenu/wiki/文字、字库与换行) → [图片和模型](https://github.com/palkane/DialogMenu/wiki/图片与宽高拉伸) → [什么时候需要发新包](https://github.com/palkane/DialogMenu/wiki/资源包与重载)。
 - 接入自己的业务：[外部变量](https://github.com/palkane/DialogMenu/wiki/%E5%A4%9A%E9%A1%B5%E3%80%81%E5%8F%98%E9%87%8F%E4%B8%8E%E6%9D%A1%E4%BB%B6) → [集合与表单](https://github.com/palkane/DialogMenu/wiki/%E9%9B%86%E5%90%88%E4%B8%8E%E5%8E%9F%E7%94%9F%E8%A1%A8%E5%8D%95) → [完整 Java 示例](https://github.com/palkane/DialogMenu/wiki/Java-API)。
 
-> **版本边界 · 2026-11-10 核对**唯一正式项目为 `palkane/DialogMenu`，旧原生发行停止维护。当前公开版为 [Release v0.2.2](https://github.com/palkane/DialogMenu/releases/tag/v0.2.2)，附件 `DialogMenu-0.2.2.jar`。除明确标注“未发布”的段落外，本文以该发布版本为准；未发布功能不能靠修改 YAML 在此附件上启用。
+## 从旧版升级
+
+先保存原 JAR、布局、配置和已发布的资源包。不要同时装两个版本。移除旧 `open` 的尺寸参数，把 `scale: {x, y}` 改成单个等比数值；新配置默认允许 Esc。换核心或资源目标后执行 `reload all` 并重新发包。旧版布局要先确认坐标系，不能只改版本号。
 
 ## 当前功能
 
-- 整字源字形共享、文字独立 X/Y 拉伸，以及粗体、斜体、下划线、删除线和混淆样式。
+- 整字源字形共享、等比缩放，以及粗体、斜体、下划线、删除线和混淆样式。
 - 递归准备本地 PNG；统一注册表管理平面纹理和真实立体模型。注册图片默认保持原色，显式开启后才能染色。
 - 内置传统 16 色，已准备的字符、图片 ID、颜色和受支持几何之间切换可只重载 YAML。
 - 多页模板、变量、动态集合、原生表单及 Java API；可配置命令、游戏动作组合和物品打开入口。
@@ -35,9 +42,9 @@ DialogMenu 当前统一使用 RGBA 着色器渲染。它复用整字字库，在
 
 ## 许可证
 
-采用 [Apache License 2.0 + Commons Clause 1.0](https://github.com/palkane/DialogMenu/blob/main/LICENSE)，两部分同时适用。允许按条款使用、修改和免费分发，须保留许可与归属信息并标明修改。
+v0.3.3 使用 [MIT 许可证](https://github.com/palkane/DialogMenu/blob/v0.3.3/LICENSE)。允许商用、修改和分发；在软件的副本或实质性部分中保留版权声明和许可声明。
 
-Commons Clause 不授予其定义的“Sell”权利：收费产品或服务的价值全部或主要来自本插件功能时，不在授权范围内，包括符合该定义的托管、咨询和支持。不要将它理解为纯 Apache 2.0 或所有盈利服务器、收费服务都可用；第三方组件和资源仍遵守各自条款。
+第三方组件、字体与美术资源遵守各自许可；使用历史版本时请查对应标签的许可文件。
 
 ## 不包含什么
 

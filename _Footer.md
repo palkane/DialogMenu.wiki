@@ -1,1 +1,1 @@
-DialogMenu 0.2.2 · RGBA · 简体中文 · [项目源码](https://github.com/palkane/DialogMenu) · [版本下载](https://github.com/palkane/DialogMenu/releases) · [许可证](https://github.com/palkane/DialogMenu/blob/main/LICENSE)
+DialogMenu 0.3.3 · RGBA · 简体中文 · [源码](https://github.com/palkane/DialogMenu/tree/v0.3.3) · [下载](https://github.com/palkane/DialogMenu/releases/tag/v0.3.3) · [许可](https://github.com/palkane/DialogMenu/blob/v0.3.3/LICENSE)

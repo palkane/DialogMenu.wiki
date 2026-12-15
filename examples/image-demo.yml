@@ -5,14 +5,14 @@ frontend:
   panel:
     type: image
     source: demo-panel.png
-    width: 143
-    height: 37
+    width: 48
+    height: 48
     offset: {y: 12}
-    tooltip: 同一源图，独立宽高
-    actions: 'tell: 点击了拉伸图片'
+    tooltip: 以三倍尺寸显示
+    actions: 'tell: 点击了示例图片'
   label:
     type: text
-    content: 图片独立拉伸
+    content: 图片等比缩放
     color: '#243247'
     offset: {y: -30, z: 1}
   close:
